@@ -44,6 +44,9 @@ braise tant que l'attaque passe, glace une fois corrigé. Tous les textes dépas
 Derrière toute la page, un ciel d'étoiles en deux couches (`Stars.tsx`, dessiné par `scripts/stars.mjs`) :
 les plus proches défilent plus vite. Le premier écran a ses propres étoiles, que le trou noir courbe.
 
+Un grain de pellicule très léger (`Grain.tsx`) donne de la matière aux fonds, et à eux seuls : les textes, les
+boutons, les captures et les objets 3D restent nets.
+
 Le **cryptex** (`stages/cryptexStage.ts`) est une seconde scène d'ouverture, terminée et gardée en réserve.
 
 ## Mouvement

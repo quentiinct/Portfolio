@@ -1,8 +1,16 @@
 .body {
   position: relative;
+  /* Keeps the grain above this background. */
+  isolation: isolate;
   min-height: 100svh;
-  overflow: hidden;
   background: radial-gradient(50rem 40rem at 78% 55%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), var(--void);
+}
+
+/* Cuts the picture at the edges: cut by the body, it would still widen the page on a phone. */
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
 .picture {

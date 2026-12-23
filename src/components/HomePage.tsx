@@ -1,6 +1,7 @@
 import type { Content } from "@/content/types";
 import { Contact } from "./Contact";
 import { Glow } from "./Glow";
+import { Grain } from "./Grain";
 import { Hero } from "./Hero";
 import { HeroScreen } from "./HeroScreen";
 import { Path } from "./Path";
@@ -31,6 +32,7 @@ export function HomePage({ content }: { content: Content }) {
         <Contact contact={content.contact} />
       </main>
       <SiteFooter />
+      <Grain />
     </>
   );
 }

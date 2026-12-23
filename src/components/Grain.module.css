@@ -1,0 +1,71 @@
+/* Above the sky and the backgrounds, behind the words, the scenes and the screenshots. */
+.grain {
+  --strength: 0.08;
+  --tile: 240px;
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.grain::before {
+  position: absolute;
+  inset: calc(-1 * var(--tile)) 0 0 calc(-1 * var(--tile));
+  background: url("../assets/grain.svg") 0 0 / var(--tile) var(--tile);
+  opacity: var(--strength);
+  content: "";
+}
+
+/* On a phone the pixels are smaller: so are the specks. */
+@media (min-resolution: 2dppx) {
+  .grain {
+    --tile: 120px;
+  }
+}
+
+/* The same tile jumps from place to place, nine times a second, as on film. Nothing is redrawn. */
+@media (prefers-reduced-motion: no-preference) {
+  .grain::before {
+    animation: jitter 900ms steps(1) infinite;
+    will-change: translate;
+  }
+}
+
+@keyframes jitter {
+  0% {
+    translate: calc(var(--tile) / 24 * 0) calc(var(--tile) / 24 * 0);
+  }
+  11% {
+    translate: calc(var(--tile) / 24 * 10) calc(var(--tile) / 24 * 4);
+  }
+  22% {
+    translate: calc(var(--tile) / 24 * 3) calc(var(--tile) / 24 * 16);
+  }
+  33% {
+    translate: calc(var(--tile) / 24 * 19) calc(var(--tile) / 24 * 11);
+  }
+  44% {
+    translate: calc(var(--tile) / 24 * 7) calc(var(--tile) / 24 * 21);
+  }
+  55% {
+    translate: calc(var(--tile) / 24 * 15) calc(var(--tile) / 24 * 2);
+  }
+  66% {
+    translate: calc(var(--tile) / 24 * 1) calc(var(--tile) / 24 * 13);
+  }
+  77% {
+    translate: calc(var(--tile) / 24 * 22) calc(var(--tile) / 24 * 18);
+  }
+  88% {
+    translate: calc(var(--tile) / 24 * 11) calc(var(--tile) / 24 * 7);
+  }
+}
+
+@media print {
+  .grain {
+    display: none;
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Grain } from "@/components/Grain";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 import styles from "./not-found.module.css";
@@ -9,8 +10,10 @@ export default function NotFound() {
   return (
     <html lang="fr" className={fontVariables}>
       <body className={styles.body}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hero.webp" alt="" width={1200} height={827} className={styles.picture} />
+        <div className={styles.frame}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hero.webp" alt="" width={1200} height={827} className={styles.picture} />
+        </div>
         <main className={styles.main}>
           <h1 className={styles.title}>Page introuvable</h1>
           <p className="lead">
@@ -27,6 +30,7 @@ export default function NotFound() {
             </a>
           </p>
         </main>
+        <Grain />
       </body>
     </html>
   );
