@@ -1,0 +1,187 @@
+.tools {
+  overflow: clip;
+  background:
+    radial-gradient(60rem 44rem at 82% 34rem, rgb(92 72 190 / 0.3), transparent 70%),
+    radial-gradient(56rem 44rem at 8% 100rem, rgb(214 84 26 / 0.22), transparent 70%),
+    linear-gradient(180deg, transparent, rgb(92 72 190 / 0.04) 25% 80%, transparent);
+}
+
+.tool {
+  position: relative;
+  display: grid;
+  margin-top: clamp(3.5rem, 7vw, 7rem);
+}
+
+.window {
+  position: relative;
+  perspective: 1600px;
+}
+
+/* A window is never taller than the screen, even on a phone held sideways. */
+.feather .window {
+  width: min(100%, 102svh);
+}
+
+.firstcut .window {
+  width: min(100%, 61svh);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pane {
+    transform: rotateX(calc(var(--lean-y, 0) * -3deg)) rotateY(calc(var(--lean-x, 0) * 4deg));
+    transform-style: preserve-3d;
+    transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.shot {
+  width: 100%;
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 50px 110px -30px rgb(0 0 0 / 0.9);
+}
+
+.feather .shot {
+  --turn: -26deg;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 40px 140px -30px rgb(120 96 255 / 0.45);
+}
+
+.firstcut .shot {
+  --turn: 26deg;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 40px 140px -30px rgb(255 106 43 / 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shot {
+      animation: present linear both;
+      animation-timeline: view();
+    }
+
+    @keyframes present {
+      0% {
+        opacity: 0.2;
+        transform: rotateY(var(--turn)) rotateX(14deg) translateY(5rem) scale(0.86);
+      }
+
+      45%,
+      60% {
+        opacity: 1;
+        transform: rotateY(calc(var(--turn) * 0.22)) rotateX(1deg);
+      }
+
+      100% {
+        opacity: 0.6;
+        transform: rotateY(calc(var(--turn) * -0.3)) rotateX(-9deg) translateY(-2rem) scale(0.96);
+      }
+    }
+  }
+}
+
+.icon {
+  position: relative;
+  z-index: 1;
+  width: 17rem;
+  height: 15rem;
+  margin: -5.5rem 0 -0.5rem -1rem;
+}
+
+.name {
+  font-size: calc(clamp(2.4rem, 5vw, 4.4rem) * var(--fit));
+  letter-spacing: var(--track);
+}
+
+.pitch {
+  margin-top: 1rem;
+  color: #d8d2dc;
+  font-size: 1.15rem;
+}
+
+.facts {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+
+.facts dt {
+  font-family: var(--display);
+  font-size: calc(1.35rem * var(--fit));
+  line-height: 1.3;
+  letter-spacing: 0.018em;
+}
+
+.facts dd,
+.stack {
+  color: var(--soft);
+}
+
+.stack {
+  margin-top: 1.7rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .tool {
+    grid-template-rows: auto auto;
+    column-gap: clamp(3rem, 5vw, 5.5rem);
+    align-items: center;
+  }
+
+  .window {
+    grid-row: 1 / span 2;
+  }
+
+  .icon {
+    width: 21rem;
+    height: 19rem;
+    margin: 0 0 -1rem -2rem;
+  }
+
+  /* Both windows stay inside the margins, and always fit in the height of the screen. */
+  .feather {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .feather .window {
+    grid-column: 2;
+    justify-self: end;
+    width: min(96%, 80vh, 54rem);
+  }
+
+  .feather .icon,
+  .feather .text {
+    grid-column: 1;
+  }
+
+  .firstcut {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .firstcut .window {
+    justify-self: center;
+    width: min(92%, 54vh, 34rem);
+  }
+
+  .firstcut .text {
+    max-width: 33rem;
+  }
+}

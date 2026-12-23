@@ -1,0 +1,103 @@
+.keyring {
+  position: relative;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+.stage {
+  position: absolute;
+  inset: -4rem calc(var(--gutter) * -1);
+}
+
+.list {
+  position: relative;
+}
+
+.credential {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 1.75rem 0 2.5rem;
+}
+
+@media (max-width: 39.99rem) {
+  .credential:first-child {
+    padding-top: 0;
+  }
+}
+
+.credential + .credential {
+  border-top: 1px solid var(--line);
+}
+
+.key {
+  display: block;
+  width: min(18rem, 80%);
+  height: 13rem;
+  margin-left: clamp(1.25rem, 8vw, 2rem);
+}
+
+.key svg {
+  max-width: 100%;
+  height: 6rem;
+}
+
+.title {
+  font-size: calc(clamp(2rem, 3.4vw, 3.2rem) * var(--fit));
+  letter-spacing: var(--track);
+}
+
+.issuer {
+  margin-top: 0.4rem;
+  color: var(--soft);
+}
+
+.status {
+  color: var(--ice);
+  font-size: 1.15rem;
+  font-weight: 640;
+}
+
+.status[data-earned="true"] {
+  color: var(--accent);
+}
+
+.detail {
+  color: #d8d2dc;
+}
+
+/* Tablet: the key on the left, everything it says on the right. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .credential {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    align-content: center;
+    column-gap: 3rem;
+  }
+
+  .key {
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 100%;
+    height: 13rem;
+  }
+
+  .credential > :nth-child(2) {
+    align-self: end;
+  }
+}
+
+@media (min-width: 64rem) {
+  .credential {
+    grid-template-columns: 24rem minmax(0, 5fr) minmax(0, 5fr);
+    align-items: center;
+    column-gap: 3rem;
+    min-height: 15.5rem;
+    padding: 1.5rem 0;
+  }
+
+  .key {
+    width: 100%;
+    height: 11rem;
+    margin-left: 0;
+  }
+}

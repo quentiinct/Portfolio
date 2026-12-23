@@ -1,0 +1,6 @@
+.footer {
+  padding: 2rem var(--gutter);
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--floor) 60%, transparent);
+  color: var(--soft);
+}

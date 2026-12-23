@@ -1,941 +1,365 @@
-@import "tailwindcss";
-
-/*
-  Dark only — the page is a window onto space.
-  Design tokens shared by the HUD, the deck panels and the bento cards.
-  Text ramp on black: foreground 17:1 · soft 12:1 · muted 7.9:1 · faint 5.9:1.
-*/
 :root {
-  --background: #000000;
-  --foreground: #e9edf2;
-  --soft: #c8cfd8;
-  --muted: #9aa4b1;
-  --faint: #7f8896;
-  --line: rgba(255, 255, 255, 0.1);
-  --line-strong: rgba(255, 255, 255, 0.18);
-  --brand: #ff5a36;
-  --good: #3ddc84;
-  --warn: #ffb45e;
-  --accent: #ffffff;
-  /* Two voices: Unbounded for names and headings, IBM Plex Mono for everything else. */
-  --display: var(--font-unbounded), "Arial Black", sans-serif;
-  --mono: var(--font-plex-mono), ui-monospace, monospace;
-  --gutter: clamp(1rem, 5.5vw, 6.5rem);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --void: #07080d;
+  --floor: color-mix(in srgb, var(--accent) 3%, #060609);
+  --text: #f3ead9;
+  --soft: #aaa6b4;
+  --line: rgb(243 234 217 / 0.14);
+  --accent: #ff6ba8;
+  --accent-pale: #ffd0e2;
+  --dusk: linear-gradient(100deg, #7433e0 0%, #b8258f 55%, #dc3150 100%);
+  --on-accent: #ffffff;
+  --ember: #ff5347;
+  --ice: #a9d8ff;
+
+  --display: var(--font-gloock), "Bodoni MT", Didot, serif;
+  /* The title face is small on its body and likes to be set tight. */
+  --fit: 1.14;
+  --track: -0.015em;
+  --sans: var(--font-mona), "Segoe UI", system-ui, sans-serif;
+  --mono: var(--font-martian), ui-monospace, Consolas, monospace;
+
+  /* The same margin for the menu, the titles and the scenes. On very wide screens it takes up the slack. */
+  --page: 110rem;
+  --gutter: max(clamp(1.25rem, 4.5vw, 5rem), (100vw - var(--page)) / 2);
+  --section: clamp(4.5rem, 9vw, 8.5rem);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius: 0.8rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-soft: var(--soft);
-  --color-muted: var(--muted);
-  --color-faint: var(--faint);
-  --color-line: var(--line);
-  --color-good: var(--good);
-  --font-sans: var(--font-plex-mono);
-  --font-mono: var(--font-plex-mono);
-  --font-display: var(--font-unbounded);
-}
-
-body {
-  position: relative;
-  background: #000;
-  color: var(--foreground);
-  font-family: var(--mono);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-/* Tout le contenu passe au-dessus du fond (canvas /clients en z-index -1) */
-body > * {
-  position: relative;
-  z-index: 1;
-}
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-::selection {
-  background: rgba(255, 90, 54, 0.35);
-  color: #ffffff;
+html {
+  color-scheme: dark;
+  scrollbar-color: color-mix(in srgb, var(--accent) 45%, #15131d) transparent;
+  background: var(--void);
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* One focus ring for every control: brand orange reads on black space (6.8:1) and on the lit decks (3:1). */
-:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 3px;
-}
-/* Chapters take focus only so navigation can move keyboard users there. */
-.chapter:focus {
-  outline: none;
-}
-
-/* Grain / bruit de fond — très léger, au-dessus de tout */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='250' height='250' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.035;
-  pointer-events: none;
-  z-index: 9999;
-}
-
-.mono {
-  font-family: var(--mono);
-}
-.small {
-  font-size: 12px;
-}
-.muted {
-  color: var(--muted);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   3D CANVAS
-   ═══════════════════════════════════════════════════════════════ */
-
-.experience {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-}
-.experience canvas {
-  display: block;
-}
-
-.webgl-fallback {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 70% 60%, #cfe0ff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 40% 80%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 85% 15%, #fff 50%, transparent 51%),
-    radial-gradient(ellipse at 20% 110%, rgba(45, 95, 179, 0.35), transparent 60%),
-    #02030a;
-  background-size: 180px 180px, 240px 240px, 300px 300px, 210px 210px, 100% 100%, 100% 100%;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   STORY CHAPTERS — heights set the pacing of the flight
-   ═══════════════════════════════════════════════════════════════ */
-
-.story {
+body {
+  /* Measures the sky when it scrolls with the page: see Stars.module.css. */
   position: relative;
-  z-index: 2;
-}
-
-/* Opening reveal (three/Reveal.tsx): the HTML layer waits until the ship has formed. */
-.story,
-.hud {
-  transition: opacity 0.9s var(--ease-out);
-}
-html[data-intro] .story,
-html[data-intro] .hud {
-  opacity: 0;
-}
-.chapter {
-  position: relative;
-}
-.chapter--hero {
-  height: 120vh;
-}
-.chapter--boarding {
-  height: 150vh;
-}
-.chapter--deck {
-  height: 250vh;
-}
-.chapter--last {
-  height: 160vh;
-}
-
-.sticky-screen {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  display: flex;
-  align-items: center;
-  padding: 5rem var(--gutter) 3rem;
-  pointer-events: none;
-}
-.sticky-screen > * {
-  pointer-events: auto;
-}
-/* Both blocks sit along the top, under the navigation; the scroll hint stays at the bottom. */
-.sticky-screen--hero {
-  align-items: flex-start;
-  padding-top: 6.25rem;
-}
-.sticky-screen--center {
-  justify-content: center;
-  align-items: flex-end;
-  padding-bottom: 18vh;
-}
-
-/* ─── Hero ─────────────────────────────────────────────────── */
-
-/* Shades the two top corners behind the text, and the bright planet limb under the scroll hint. */
-.sticky-screen > .hero-scrim {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 50% 45% at 0% 0%, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0)),
-    radial-gradient(ellipse 40% 45% at 100% 0%, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0)),
-    linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 22%);
-}
-
-/* Two blocks along the top: the name block on the left, the manifesto on the right. */
-.hero {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 3rem;
-  width: 100%;
-  will-change: opacity, transform;
-}
-.hero__id,
-.hero__manifesto {
-  display: flex;
-  flex-direction: column;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6);
-}
-.hero__id {
-  --hero-meta: 12px;
-}
-
-/* The name spans exactly the focus line under it: at 0.22em tracking, "CYBERSECURITY · AI"
-   is 2.533 times as wide as "QUENTIN" in Unbounded 900 at the same size. */
-.hero__title {
   margin: 0;
+  color: var(--text);
+  font: 400 1.0625rem/1.6 var(--sans);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
   font-family: var(--display);
-  font-size: calc(var(--hero-meta) * 2.533);
-  font-weight: 900;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: #fff;
-  /* The name is the one thing that glows: a soft lit sign, ice-white like the reveal. */
-  text-shadow:
-    0 0 14px rgba(214, 232, 255, 0.28),
-    0 0 38px rgba(150, 190, 255, 0.14);
+  font-weight: 400;
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
-.hero__focus {
-  margin-top: 1.3rem;
-  font-family: var(--mono);
-  font-size: var(--hero-meta);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--foreground);
-}
-.hero__legal {
-  display: flex;
-  flex-direction: column;
-  margin-top: 1rem;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--soft);
+h2 {
+  font-size: calc(clamp(2rem, 5vw, 4.6rem) * var(--fit));
+  letter-spacing: var(--track);
 }
 
-/* Both blocks keep their lines left-aligned. */
-.hero__id,
-.hero__manifesto {
-  align-items: flex-start;
-  text-align: left;
-}
-/* Narrower or squarer screens bring the ship close to the top-right corner:
-   the manifesto moves under the name block there. */
-@media (max-width: 1220px) and (max-aspect-ratio: 16/9), (max-aspect-ratio: 7/5) {
-  .hero {
-    flex-direction: column;
-    gap: 2rem;
-  }
-}
-/* The label is set at the size of the manifesto lines, only bolder. */
-.hero__manifesto-label,
-.hero__manifesto-text {
-  font-family: var(--mono);
-  font-size: clamp(0.9rem, 1.05vw, 1rem);
-  line-height: 1.5;
-  color: var(--foreground);
-}
-.hero__manifesto-label {
-  margin-bottom: 0.7rem;
-  font-weight: 600;
-}
-.hero__manifesto-text {
-  display: flex;
-  flex-direction: column;
+p,
+dd,
+li {
+  text-wrap: pretty;
 }
 
-.scroll-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 3.2vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.7rem;
-  margin-left: -6rem;
-  width: 12rem;
-  white-space: nowrap;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--soft);
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.8);
-  pointer-events: none;
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
-.scroll-hint__line {
+
+a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+code {
+  font-family: var(--mono);
+  font-stretch: 80%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-pale);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: #b8258f;
+  color: var(--on-accent);
+}
+
+/* Lenis animates the scroll itself: the browser must not do it a second time. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+.section {
   position: relative;
-  width: 1px;
-  height: 42px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.12);
-}
-.scroll-hint__line::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -40%;
-  width: 1px;
-  height: 40%;
-  background: #fff;
-  animation: scroll-line 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  padding: var(--section) var(--gutter);
 }
 
-/* ─── Boarding caption ─────────────────────────────────────── */
-
-.boarding {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.55rem;
-  text-align: center;
-  will-change: opacity, transform;
-}
-.boarding__label {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--warn);
-}
-.boarding__status {
-  font-family: var(--display);
-  font-size: clamp(1.15rem, 2.1vw, 1.8rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #fff;
-  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
-}
-.boarding__bar {
+.wrap {
   position: relative;
-  width: 11rem;
-  height: 1px;
-  margin-top: 0.4rem;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.15);
-}
-.boarding__bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, var(--warn), transparent);
-  animation: sweep 1.6s linear infinite;
-}
-
-/* ─── Deck panels ──────────────────────────────────────────── */
-
-.panel {
-  position: relative;
-  width: min(31rem, 100%);
-  padding: 1.55rem 1.7rem 1.7rem;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: linear-gradient(180deg, rgba(12, 14, 20, 0.84), rgba(6, 8, 12, 0.76));
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
-  box-shadow:
-    0 30px 80px -24px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  will-change: opacity, transform;
-}
-.panel::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 1.7rem;
-  width: 3.4rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.panel__corner {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: var(--accent);
-  opacity: 0.55;
-  pointer-events: none;
-}
-.panel__corner--tl {
-  top: -7px;
-  left: -7px;
-  border-top: 1px solid;
-  border-left: 1px solid;
-}
-.panel__corner--br {
-  right: -7px;
-  bottom: -7px;
-  border-right: 1px solid;
-  border-bottom: 1px solid;
-}
-
-.panel__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.95rem;
-  border-bottom: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.panel__deck {
-  color: var(--accent);
-}
-.panel__of {
-  color: var(--faint);
-}
-
-.panel__title {
-  font-family: var(--display);
-  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  color: #fff;
-}
-.panel__title--icon {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-bottom: 0.9rem;
-}
-.title-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  color: var(--accent);
-  background: rgba(255, 255, 255, 0.04);
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
 }
 
 .lead {
-  margin-top: 1.05rem;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--foreground);
-}
-.panel .muted {
-  margin-top: 0.45rem;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-.block {
-  margin-top: 1.35rem;
-}
-.label {
-  margin-bottom: 0.6rem;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-.chip {
-  padding: 0.32rem 0.72rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
-  font-size: 12px;
+  max-width: 38rem;
+  margin-top: 1.6rem;
   color: var(--soft);
+  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+  line-height: 1.55;
 }
 
-/* Security */
-.progress {
-  position: relative;
-  height: 8px;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.03);
-}
-.progress__fill {
-  position: absolute;
-  inset: 0;
-  width: 42%;
-  background: repeating-linear-gradient(115deg, var(--warn) 0 7px, rgba(20, 20, 20, 0.9) 7px 14px);
-  background-size: 32px 100%;
-  animation: stripes 1.2s linear infinite;
-}
-.warn {
-  margin-top: 0.55rem;
-  color: var(--warn);
-}
-
-/* ─── Live-site bento cards on the decks ──────────────────── */
-
-.deck-card {
-  display: flex;
-  flex-direction: column;
-  width: min(24rem, 100%);
-  max-height: 100%;
-  will-change: opacity, transform;
-}
-.deck-card--wide {
-  width: min(30rem, 100%);
-}
-/*
-  The body scrolls only when the screen is too short for the card. Its 6px
-  padding (cancelled by the margin) leaves room for the card's hover ring.
-*/
-.deck-card__body {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  margin: -6px;
-  padding: 6px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
-}
-.deck-card__body > * {
-  width: 100%;
-  flex-shrink: 0;
-}
-.deck-card--tall .deck-card__body {
-  height: calc(min(714px, 100svh - 8rem) + 12px);
-}
-.deck-card--tall .deck-card__body > * {
-  flex: 1 0 auto;
-}
-
-/* /kill — the ship shuts down */
-body.system-killed .story,
-body.system-killed .hud,
-body.system-killed .experience {
-  opacity: 0;
-  filter: blur(12px);
-  transform: translateY(-30px) scale(0.97);
-  pointer-events: none;
-  transition:
-    opacity 1.4s cubic-bezier(0.4, 0, 1, 1) 0.5s,
-    filter 1.4s cubic-bezier(0.4, 0, 1, 1) 0.5s,
-    transform 1.4s cubic-bezier(0.4, 0, 1, 1) 0.5s;
-}
-
-/* ─── Pixel-scene loops (bento cards) ─────────────────────── */
-/* CSS rather than JS: no work per frame, paused with their card. */
-
-.px-twinkle {
-  animation: px-twinkle var(--d, 2s) ease-in-out var(--delay, 0s) infinite both;
-}
-.px-rise {
-  animation: px-rise var(--d, 2.2s) linear var(--delay, 0s) infinite both;
-}
-.px-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: px-ping 2s cubic-bezier(0, 0, 0.58, 1) var(--delay, 0s) infinite both;
-}
-/* A faded-out card (useScrollFade) freezes its loops until it comes back. */
-[data-idle] *,
-[data-idle] *::before,
-[data-idle] *::after {
-  animation-play-state: paused !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   HUD
-   ═══════════════════════════════════════════════════════════════ */
-
-.hud {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-}
-.hud button,
-.hud a {
-  pointer-events: auto;
-}
-.hud a {
-  text-decoration: none;
-}
-
-/* No bar: bare links over the scene. A soft shade at the very top keeps them
-   legible on the lit decks without drawing an edge. */
-.hud__top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  padding: 1.2rem var(--gutter) 3rem;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.18) 55%, rgba(0, 0, 0, 0));
-}
-.hud__nav {
-  display: flex;
-  gap: clamp(1rem, 2.6vw, 2.2rem);
-}
-.hud__link {
+/* Dusk in a pill. A light follows the pointer across it: see Glow.tsx. */
+.button {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: rgba(233, 237, 242, 0.72);
-  text-shadow: 0 0 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.8), 0 1px 18px rgba(0, 0, 0, 0.7);
-  transition: color 0.2s ease;
+  min-height: 3.25rem;
+  padding: 0 1.6rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dusk);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1px 0 rgb(0 0 0 / 0.35),
+    0 8px 24px -14px color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--on-accent);
+  font-weight: 640;
+  text-decoration: none;
+  transition:
+    transform 220ms var(--out),
+    box-shadow 220ms ease-out;
 }
-.hud__link:hover,
-.hud__link.is-active {
-  color: #fff;
-}
-/* The current deck: one small ignition-orange mark under its name. */
-.hud__link.is-active::after {
+
+.button::after {
   content: "";
   position: absolute;
-  left: 50%;
-  bottom: 1px;
-  width: 4px;
-  height: 4px;
-  background: var(--brand);
-  /* Centred on the letters (the tracking adds space after the last one). */
-  transform: translateX(calc(-50% - 0.09em));
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   LOADER
-   ═══════════════════════════════════════════════════════════════ */
-
-.loader {
-  position: fixed;
   inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  background: #000;
-  transition: opacity 0.6s ease, visibility 0.6s ease;
-}
-.loader--out {
+  background: radial-gradient(7rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 217 184 / 0.5), transparent 70%);
   opacity: 0;
-  visibility: hidden;
+  mix-blend-mode: soft-light;
+  transition: opacity 320ms ease-out;
 }
-.loader__inner {
-  display: flex;
-  flex-direction: column;
+
+/* Only where something can hover: on a touch screen the state would stay stuck after a tap. */
+@media (hover: hover) {
+  .button:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      inset 0 -1px 0 rgb(0 0 0 / 0.35),
+      0 12px 26px -14px color-mix(in srgb, var(--accent) 60%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .button:hover::after {
+    opacity: 1;
+  }
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+/* The thin line stays; hovering draws the colours of dusk over it, and leaves by the other end. */
+.textLink {
+  display: inline-flex;
   align-items: center;
-  gap: 1.1rem;
-}
-/* The name is typed in the same mono cells as the row under it. */
-.loader__logo,
-.loader__row {
-  font-family: var(--mono);
-  font-size: 13px;
+  min-height: 2.75rem;
+  background:
+    linear-gradient(95deg, #b79bff, #ff6ba8 55%, #ffb59c) no-repeat 100% calc(50% + 0.78em) / 0 2px,
+    linear-gradient(var(--accent), var(--accent)) no-repeat 0 calc(50% + 0.78em) / 100% 1px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  white-space: pre;
-  color: #fff;
-  /* The tracking adds space after the last cell: pull it back to stay centred. */
-  margin-right: -0.18em;
-}
-.loader__front {
-  color: var(--soft);
-}
-.loader__todo {
-  color: var(--faint);
+  text-decoration: none;
+  transition: background-size 480ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   ANIMATIONS
-   ═══════════════════════════════════════════════════════════════ */
-
-@keyframes scroll-line {
-  to {
-    top: 110%;
+@media (hover: hover) {
+  .textLink:hover {
+    background-position:
+      0 calc(50% + 0.78em),
+      0 calc(50% + 0.78em);
+    background-size:
+      100% 2px,
+      100% 1px;
   }
 }
-@keyframes sweep {
+
+@media (forced-colors: active) {
+  .textLink {
+    text-decoration: underline;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skipLink {
+  position: fixed;
+  z-index: 20;
+  top: 0.75rem;
+  left: var(--gutter);
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  background: var(--dusk);
+  color: var(--on-accent);
+  font-weight: 640;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 320ms var(--out);
+}
+
+.skipLink:focus {
+  transform: none;
+}
+
+/* Changing language fades from one page to the other. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* ── Scroll animations ───────────────────────────────────────
+   Driven by the browser itself: no script, and where they are not
+   supported everything is simply already in place. */
+
+@keyframes rise {
   from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
-  }
-}
-@keyframes stripes {
-  to {
-    background-position: 32px 0;
-  }
-}
-@keyframes px-twinkle {
-  0%,
-  100% {
-    opacity: var(--a);
-  }
-  50% {
-    opacity: var(--b);
-  }
-}
-@keyframes px-rise {
-  0% {
     opacity: 0;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: var(--b);
-    transform: translateY(calc(var(--rise) * -0.5));
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(calc(var(--rise) * -1));
+    transform: translateY(2.75rem);
   }
 }
-@keyframes px-ping {
+
+@keyframes unveil {
   from {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  to {
+    background-position: 100% 0;
     opacity: 0;
-    transform: scale(9);
+    transform: translateY(2.5rem);
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   PHONES — the HUD keeps the logo and a compact deck switcher;
-   cards sit at the bottom, under the 3D.
-   ═══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
 
-@media (max-width: 767px) {
-  .chapter--deck {
-    height: 230vh;
-  }
-  .sticky-screen {
-    align-items: flex-end;
-    padding: 4.5rem 0.75rem 1rem;
-  }
-  .sticky-screen--hero {
-    align-items: flex-start;
-    padding-top: 4.75rem;
-  }
-  .sticky-screen--center {
-    padding-bottom: 22vh;
-  }
-  .sticky-screen > .hero-scrim {
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.6) 38%, rgba(0, 0, 0, 0) 64%);
-  }
-  .hero {
-    flex-direction: column;
-    gap: 1.6rem;
-    padding: 0 0.5rem;
-  }
-  .hero__focus {
-    margin-top: 0.9rem;
-  }
-  .hero__legal {
-    margin-top: 0.6rem;
-    font-size: 11px;
-  }
-  .hero__manifesto-label,
-  .hero__manifesto-text {
-    font-size: 13px;
-  }
-  .hero__manifesto-label {
-    margin-bottom: 0.45rem;
-  }
-  .scroll-hint {
-    display: none;
-  }
-  .panel {
-    width: 100%;
-    padding: 1.15rem 1.15rem 1.25rem;
-    border-radius: 16px;
-  }
-  .panel .muted {
-    font-size: 0.88rem;
-  }
-  .panel__head {
-    margin-bottom: 0.9rem;
-    padding-bottom: 0.7rem;
-  }
-  .block {
-    margin-top: 1rem;
-  }
-  .deck-card,
-  .deck-card--wide {
-    width: 100%;
-  }
-  .deck-card--tall .deck-card__body {
-    height: calc(min(520px, 100svh - 5.5rem) + 12px);
-  }
-  .hud__top {
-    padding: 0.85rem 0.75rem 2.4rem;
-  }
-  .hud__nav {
-    gap: clamp(0.9rem, 4.5vw, 1.6rem);
+    /* Titles catch the light as they come up, like an engraving being tilted. */
+    .unveil {
+      /* The gradient only paints inside the box: room for the tails of g, j and p. */
+      margin-block: -0.15em -0.32em;
+      padding-block: 0.15em 0.32em;
+      background: linear-gradient(100deg, var(--text) 0 40%, #ffd9b8 46%, #ff3f7a 51%, #7433e0 57%, rgb(116 51 224 / 0.12) 64% 100%);
+      background-clip: text;
+      background-size: 260% 100%;
+      color: transparent;
+      animation: unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 38%;
+    }
   }
 }
-
-@media (max-width: 360px) {
-  .hero__manifesto-label,
-  .hero__manifesto-text {
-    font-size: 12px;
-  }
-  .hud__nav {
-    gap: 0.75rem;
-  }
-  .hud__link {
-    letter-spacing: 0.1em;
-  }
-}
-
-/* Touch: every HUD control is a full 44px target. */
-@media (pointer: coarse) {
-  .hud__link {
-    min-height: 44px;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   SHORT SCREENS (landscape phones, small laptop windows, zoom) —
-   less chrome, and panels scroll inside instead of being cut.
-   ═══════════════════════════════════════════════════════════════ */
-
-@media (max-height: 560px) {
-  .sticky-screen {
-    padding-top: 4.25rem;
-    padding-bottom: 0.75rem;
-  }
-  .sticky-screen--hero {
-    padding-top: 4.25rem;
-  }
-  .hero__focus {
-    margin-top: 0.6rem;
-  }
-  .hero__legal {
-    margin-top: 0.4rem;
-  }
-  .hero__manifesto-label,
-  .hero__manifesto-text {
-    font-size: 12px;
-    line-height: 1.4;
-  }
-  .hero__manifesto-label {
-    margin-bottom: 0.35rem;
-  }
-  .scroll-hint {
-    display: none;
-  }
-  .hud__top {
-    padding-top: 0.5rem;
-    padding-bottom: 1.6rem;
-  }
-  .deck-card--tall .deck-card__body {
-    height: calc(100svh - 5rem + 12px);
-  }
-  .panel {
-    max-height: 100%;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
-  }
-  .panel__corner {
-    display: none;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   REDUCED MOTION — no travelling or looping ornament; fades, colour
-   and state changes stay so feedback is still legible. (Lenis and
-   the card lift are off in JS; the 3D ambient clock runs at 15%.)
-   ═══════════════════════════════════════════════════════════════ */
 
 @media (prefers-reduced-motion: reduce) {
-  .px-twinkle,
-  .px-rise,
-  .px-ping,
-  .progress__fill,
-  .boarding__bar::after,
-  .scroll-hint__line::after {
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
-  .scroll-hint__line::after {
-    top: 30%;
-  }
-  .boarding__bar::after {
-    left: 32%;
-  }
-  body.system-killed .story,
-  body.system-killed .hud,
-  body.system-killed .experience {
-    transform: none;
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   /clients — page YouTube (inchangée)
-   ═══════════════════════════════════════════════════════════════ */
+/* On paper: ink on white, no scenes, and addresses spelled out. */
+@media print {
+  :root {
+    --void: #fff;
+    --floor: #fff;
+    --text: #000;
+    --soft: #333;
+    --accent: #000;
+    --accent-pale: #000;
+  }
 
-.bento-card {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(10, 10, 18, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  overflow: hidden;
-  transition: border-color 0.3s ease;
-}
-.bento-card:hover {
-  border-color: rgba(255, 255, 255, 0.15);
-}
+  html {
+    background: #fff !important;
+    color-scheme: light;
+  }
 
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #050505;
-}
-::-webkit-scrollbar-thumb {
-  background: #2a2a2a;
-  border-radius: 3px;
+  body * {
+    animation: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+
+  canvas,
+  header nav,
+  .skipLink {
+    display: none !important;
+  }
+
+  main a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    overflow-wrap: anywhere;
+  }
 }

@@ -1,0 +1,62 @@
+/* Tiles drawn by scripts/stars.mjs. */
+.sky {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.sky span {
+  --travel: 0lvh;
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--travel));
+}
+
+.far {
+  background: url("../assets/stars-far.svg");
+}
+
+.near {
+  background: url("../assets/stars-near.svg");
+}
+
+/* The closer the stars, the faster they go by. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .sky .far {
+      --travel: 30lvh;
+      animation: pass linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .sky .near {
+      --travel: 75lvh;
+      animation: pass linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Reduced motion: the sky is part of the page and scrolls with it. */
+@media (prefers-reduced-motion: reduce) {
+  .sky {
+    position: absolute;
+    height: auto;
+    bottom: 0;
+  }
+}
+
+@keyframes pass {
+  to {
+    translate: 0 calc(-1 * var(--travel));
+  }
+}
+
+@media print {
+  .sky {
+    display: none;
+  }
+}

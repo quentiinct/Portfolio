@@ -1,0 +1,137 @@
+.header {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 2rem);
+  padding: 0.7rem var(--gutter);
+  animation: lower 900ms cubic-bezier(0.16, 1, 0.3, 1) 700ms both;
+}
+
+@keyframes lower {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+/* How far down the page we are. */
+.header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--dusk);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(7 8 13 / 0.99), rgb(7 8 13 / 0.95));
+  border-bottom: 1px solid var(--line);
+}
+
+@supports (animation-timeline: scroll()) {
+  .header::before {
+    animation: cover linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 18rem;
+  }
+
+  .header::after {
+    animation: advance linear both;
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes advance {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .name {
+    animation: cover linear both;
+    animation-timeline: scroll(root);
+    animation-range: 22vh 48vh;
+  }
+
+  .name:focus-visible {
+    animation: none;
+  }
+
+  @keyframes cover {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.name {
+  margin-right: auto;
+  font-family: var(--display);
+  font-size: calc(clamp(0.95rem, 4vw, 1.15rem) * var(--fit));
+  white-space: nowrap;
+  letter-spacing: var(--track);
+}
+
+.header a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.items {
+  position: relative;
+  display: flex;
+  gap: clamp(1rem, 2.2vw, 2rem);
+}
+
+/* One pixel wide, stretched to the word it underlines: only transforms move. */
+.items::after {
+  content: "";
+  position: absolute;
+  bottom: 0.45rem;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+  opacity: var(--shown, 0);
+  transform: translateX(var(--left, 0)) scaleX(var(--wide, 0));
+  transform-origin: 0 50%;
+  transition:
+    transform 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 300ms ease-out;
+}
+
+.item a {
+  color: var(--soft);
+  transition: color 180ms ease-out;
+}
+
+.item a:hover,
+.item a[aria-current] {
+  color: var(--text);
+}
+
+.locale {
+  justify-content: center;
+  min-width: 2.75rem;
+  font-weight: 640;
+}
+
+/* On a phone the page is one thumb scroll: only the exit that matters stays. */
+@media (max-width: 43.99rem) {
+  .item:not(:last-child) {
+    display: none;
+  }
+}

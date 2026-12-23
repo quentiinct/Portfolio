@@ -1,0 +1,20 @@
+.writeups {
+  overflow: clip;
+  background:
+    radial-gradient(70rem 33rem at 88% 24rem, rgb(120 18 22 / 0.34), transparent 70%),
+    linear-gradient(180deg, transparent, rgb(120 18 22 / 0.08) 22% 78%, transparent);
+}
+
+.title {
+  max-width: 13em;
+}
+
+.more {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  margin-top: clamp(3rem, 5vw, 4.5rem);
+}

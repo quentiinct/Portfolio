@@ -1,0 +1,118 @@
+.screen {
+  --glow: radial-gradient(
+    60rem 40rem at 78% 34rem,
+    color-mix(in srgb, var(--accent) 13%, transparent),
+    transparent 70%
+  );
+  position: relative;
+}
+
+/* The scene draws its own stars, bent by the black hole: the sky of the page takes over below. */
+.screen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--glow), var(--void);
+  mask-image: linear-gradient(180deg, #000 74%, transparent);
+}
+
+/* No scene, no stars of its own: the sky of the page shows through. */
+.screen:has(.still)::before {
+  background: var(--glow);
+}
+
+.view {
+  position: sticky;
+  z-index: 1;
+  pointer-events: none;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  /* The rosette fades into the next section instead of being cut. */
+  mask-image: linear-gradient(180deg, #000 80%, transparent);
+}
+
+/* Light gathers where the black hole will be, and gives way to it once it is there. */
+.dawn {
+  position: absolute;
+  top: 58.5%;
+  left: 71.5%;
+  width: min(62vw, 105vh);
+  aspect-ratio: 2.1;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 217 184 / 0.5),
+    rgb(255 63 122 / 0.34) 16%,
+    rgb(116 51 224 / 0.2) 46%,
+    transparent
+  );
+  translate: -50% -50%;
+  rotate: -16deg;
+  transition: opacity 600ms ease-out;
+  animation: gather 3200ms cubic-bezier(0.16, 1, 0.3, 1) 250ms backwards;
+}
+
+.view:has([data-live="true"]) .dawn {
+  opacity: 0;
+}
+
+@keyframes gather {
+  from {
+    opacity: 0;
+    scale: 0.08 0.3;
+  }
+}
+
+/* Not a layer of its own: the headline goes behind the crystal, the rest in front. */
+.content {
+  margin-top: -100vh;
+  margin-top: -100lvh;
+}
+
+/* Shown when the scene can't run. Placed like the scene itself. */
+.still {
+  position: absolute;
+  top: 58.5%;
+  left: 71.5%;
+  width: 70vw;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-aspect-ratio: 9/10) {
+  /* On a short phone the words need 42rem (see Hero.module.css): the scene is as tall as they are. */
+  .view {
+    height: max(100lvh, 42rem);
+  }
+
+  .content {
+    margin-top: calc(-1 * max(100lvh, 42rem));
+  }
+
+  .dawn {
+    top: 78%;
+    left: 52.5%;
+    width: 105vw;
+  }
+
+  .still {
+    top: 78%;
+    left: 52%;
+    width: 150vw;
+  }
+}
+
+/* Short phones: see SHORT_PHONE in blackHoleStage.ts. */
+@media (max-aspect-ratio: 9/10) and (max-height: 690px) {
+  .dawn,
+  .still {
+    top: 82.5%;
+  }
+}
