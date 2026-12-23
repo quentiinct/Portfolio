@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Grain } from "@/components/Grain";
 import { fontVariables } from "./fonts";
+// First of the styles, here as in the layouts: the order decides which rule wins, on every page.
 import "./globals.css";
+import { Grain } from "@/components/Grain";
 import styles from "./not-found.module.css";
 
 export const metadata: Metadata = { title: "Page introuvable, Quentin Courtade", robots: { index: false }, icons: { icon: "/favicon.svg" } };
